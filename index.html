@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamiStudy - Proceso de Ing. de SW y Gestión Ágil</title>
+    
+    <!-- FAVICON MODERNO SVG BASE64 (Dinamismo Ágil / Cohete de Sprints) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='25' fill='%230B1121'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%2300B4D8' stroke-width='8' stroke-dasharray='40 10'/%3E%3Cpolygon points='45,35 65,50 45,65' fill='%2300E676'/%3E%3C/svg%3E">
+    
+    <!-- FUENTES PREMIUM DE GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           VARIABLES CSS & TEMA "AGILE SPRINT"
+           ========================================= */
+        :root {
+            /* Paleta Kanban/Agile (Dark Slate, Azure, Sticky Yellow) */
+            --bg-primary: #0B1121;    /* Fondo muy oscuro */
+            --bg-secondary: rgba(23, 33, 54, 0.85);  /* Contenedores con soporte de glassmorphism */
+            --bg-tertiary: #24344D;   /* Elementos interactivos reposo */
+            --text-main: #F1F5F9;     /* Texto claro */
+            --accent-success: #00E676; /* Verde MVP / Aciertos */
+            --accent-alert: #FF3366;   /* Rojo Blocker / Errores */
+            --accent-warning: #FFD166; /* Amarillo Post-it / Alertas */
+            --accent-interactive: #00B4D8; /* Azul Azure (Nodos / Sprints) */
+            --accent-purple: #9D4EDD;  /* Púrpura para Scrum Master */
+            
+            --font-body: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            --font-tech: 'Fira Code', 'Courier New', monospace;
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --border-radius: 12px;
+            --glow-azure: 0 0 15px rgba(0, 180, 216, 0.35);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 10% 20%, rgba(0, 180, 216, 0.05) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(157, 78, 221, 0.05) 0%, transparent 40%);
+        }
+
+        /* HEADER Y NAVEGACIÓN RESPONSIVA */
+        header {
+            padding: 1.5rem 2rem;
+            background-color: #172136;
+            border-bottom: 2px solid var(--accent-interactive);
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 180, 216, 0.15);
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 { 
+            font-size: 1.8rem; 
+            letter-spacing: 1px; 
+            margin-bottom: 1.2rem; 
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFF 60%, var(--accent-interactive));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header span.tech { color: var(--accent-interactive); font-family: var(--font-tech); text-shadow: 0 0 8px rgba(0, 180, 216, 0.4); }
+
+        nav { 
+            display: flex; 
+            justify-content: center; 
+            gap: 0.8rem; 
+            flex-wrap: wrap; 
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .nav-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-main);
+            border: 1px solid rgba(0, 180, 216, 0.2);
+            padding: 0.7rem 1.4rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--accent-interactive);
+            color: #000;
+            border-color: var(--accent-interactive);
+            box-shadow: 0 0 18px rgba(0, 180, 216, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        main {
+            flex-grow: 1;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .module-section {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        .module-section.active { display: flex; flex-direction: column; align-items: center; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .instructions {
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: var(--accent-interactive);
+            padding: 0.5rem 1.5rem;
+            background: rgba(0, 180, 216, 0.08);
+            border-radius: 30px;
+            border: 1px solid rgba(0, 180, 216, 0.2);
+            box-shadow: inset 0 0 10px rgba(0, 180, 216, 0.05);
+        }
+
+        /* =========================================
+           MÓDULO 1: FLASHCARDS
+           ========================================= */
+        .scene { 
+            width: 100%; 
+            max-width: 750px; 
+            height: 380px; 
+            perspective: 1200px; 
+            margin-bottom: 2rem; 
+        }
+        .card { 
+            width: 100%; 
+            height: 100%; 
+            position: relative; 
+            transition: transform var(--transition-smooth); 
+            transform-style: preserve-3d; 
+            cursor: pointer; 
+        }
+        .card.is-flipped { transform: rotateY(180deg); }
+        
+        .card-face {
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            -webkit-backface-visibility: hidden; 
+            backface-visibility: hidden;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 2.5rem;
+            border-radius: var(--border-radius); 
+            background-color: var(--bg-secondary); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            text-align: center; 
+            border: 1px solid rgba(0, 180, 216, 0.25);
+            backdrop-filter: blur(8px);
+        }
+        
+        .card-front {
+            border-left: 5px solid var(--accent-interactive);
+        }
+        
+        .card-front h2 { 
+            font-size: 1.5rem; 
+            font-weight: 700;
+            color: var(--text-main); 
+            line-height: 1.4;
+        }
+        
+        .card-back { 
+            transform: rotateY(180deg); 
+            gap: 1.2rem; 
+            border-right: 5px solid var(--accent-success);
+        }
+        .card-back p { 
+            font-size: 1.15rem; 
+            font-family: var(--font-body); 
+            color: var(--text-main); 
+            line-height: 1.6;
+        }
+        .card-back .citation { 
+            font-size: 0.85rem; 
+            color: var(--accent-interactive); 
+            font-family: var(--font-tech);
+            margin-top: 1rem; 
+            background: rgba(0, 180, 216, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+        }
+        
+        .controls { 
+            display: flex; 
+            gap: 1rem; 
+            opacity: 0; 
+            pointer-events: none; 
+            transition: opacity 0.3s ease; 
+            width: 100%; 
+            max-width: 750px; 
+            justify-content: center;
+        }
+        .controls.show { opacity: 1; pointer-events: auto; }
+        .btn-action { 
+            padding: 0.9rem 2.2rem; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: transform 0.2s, box-shadow 0.2s; 
+            flex: 1; 
+            max-width: 300px; 
+            font-size: 0.95rem;
+        }
+        .btn-action:hover { 
+            transform: scale(1.03); 
+        }
+        .btn-easy { 
+            background-color: var(--accent-success); 
+            color: #000; 
+            box-shadow: 0 0 15px rgba(0, 230, 118, 0.4);
+        }
+        .btn-hard { 
+            background-color: var(--accent-alert); 
+            color: #fff; 
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.4);
+        }
+
+        /* =========================================
+           MÓDULO 2: QUIZ
+           ========================================= */
+        #quiz-container { 
+            width: 100%; 
+            max-width: 800px; 
+            background: var(--bg-secondary); 
+            padding: 2.5rem; 
+            border-radius: var(--border-radius); 
+            border-top: 4px solid var(--accent-success); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+        }
+        .timer-bar { width: 100%; height: 8px; background: rgba(0,0,0,0.4); border-radius: 4px; margin-bottom: 2rem; overflow: hidden; }
+        .timer-fill { height: 100%; background: var(--accent-success); width: 100%; transition: width 1s linear; }
+        .timer-fill.danger { background: var(--accent-alert); }
+        
+        .question-text { 
+            font-size: 1.35rem; 
+            font-weight: 700;
+            margin-bottom: 1.8rem; 
+            line-height: 1.5;
+            color: #fff;
+        }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        .option-btn { 
+            background: rgba(11, 17, 33, 0.6); 
+            border: 2px solid rgba(36, 52, 77, 0.8); 
+            color: var(--text-main); 
+            padding: 1.2rem; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            text-align: left; 
+            font-size: 1.05rem; 
+            font-weight: 500;
+            transition: all 0.2s ease; 
+        }
+        .option-btn:hover { 
+            border-color: var(--accent-interactive); 
+            background: rgba(0, 180, 216, 0.12); 
+            transform: translateX(4px);
+        }
+        .option-btn.correct { 
+            background: var(--accent-success); 
+            color: #000; 
+            border-color: var(--accent-success); 
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(0, 230, 118, 0.3);
+        }
+        .option-btn.wrong { 
+            background: var(--accent-alert); 
+            color: #fff; 
+            border-color: var(--accent-alert); 
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.3);
+        }
+
+        /* =========================================
+           MÓDULO 3: DRAG & DROP
+           ========================================= */
+        .dd-container { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; width: 100%; }
+        .terms-col, .defs-col { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 1.2rem; 
+            background: var(--bg-secondary); 
+            padding: 2rem; 
+            border-radius: var(--border-radius); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .draggable-term { 
+            background: var(--bg-tertiary); 
+            padding: 1.1rem; 
+            border-radius: 8px; 
+            cursor: grab; 
+            font-family: var(--font-tech); 
+            font-weight: 700; 
+            border: 1px solid var(--accent-warning); 
+            user-select: none; 
+            text-align: center; 
+            color: var(--accent-warning); 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .draggable-term:active { cursor: grabbing; }
+        .draggable-term:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 209, 102, 0.25);
+        }
+        
+        .drop-zone { 
+            background: rgba(11, 17, 33, 0.5); 
+            border: 2px dashed var(--bg-tertiary); 
+            padding: 1.2rem; 
+            min-height: 90px; 
+            border-radius: 8px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: all 0.3s; 
+        }
+        .drop-zone.drag-over { border-color: var(--accent-warning); background: rgba(255, 209, 102, 0.1); }
+        .drop-zone.matched { 
+            border-color: var(--accent-interactive); 
+            border-style: solid;
+            background: rgba(0, 180, 216, 0.08); 
+            color: var(--text-main); 
+        }
+
+        /* =========================================
+           MÓDULO 4: COMPLETAR TEXTOS
+           ========================================= */
+        .fill-container { 
+            width: 100%; 
+            max-width: 800px; 
+            background: var(--bg-secondary); 
+            padding: 2.5rem; 
+            border-radius: var(--border-radius); 
+            font-size: 1.25rem; 
+            line-height: 2.2; 
+            border-left: 5px solid var(--accent-purple); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+        }
+        .blank-input { 
+            background: var(--bg-primary); 
+            border: none; 
+            border-bottom: 2px solid var(--accent-interactive); 
+            color: var(--accent-interactive); 
+            font-family: var(--font-tech); 
+            font-size: 1.15rem; 
+            font-weight: 600;
+            padding: 0.1rem 0.5rem; 
+            width: 160px; 
+            text-align: center; 
+            outline: none; 
+            transition: all 0.3s;
+            max-width: 100%;
+        }
+        .blank-input:focus { border-bottom-color: var(--accent-success); background: rgba(0, 230, 118, 0.08); }
+        .blank-input.correct { border-bottom-color: var(--accent-success); color: var(--accent-success); pointer-events: none; }
+        .blank-input.wrong { border-bottom-color: var(--accent-alert); color: var(--accent-alert); }
+        .check-btn { 
+            margin-top: 2.5rem; 
+            padding: 1.1rem 2rem; 
+            font-size: 1.15rem; 
+            background: var(--accent-interactive); 
+            color: #000; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            display: block; 
+            width: 100%; 
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+        }
+        .check-btn:hover { background: var(--accent-purple); color: #fff; transform: translateY(-3px); box-shadow: 0 8px 25px rgba(157, 78, 221, 0.4); }
+
+        /* =========================================
+           MÓDULO 5: CLASIFICADOR
+           ========================================= */
+        .sorter-container { display: flex; flex-direction: column; width: 100%; max-width: 1000px; gap: 2rem; align-items: center; }
+        .item-pool { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 1rem; 
+            justify-content: center; 
+            padding: 2rem; 
+            background: var(--bg-secondary); 
+            border-radius: var(--border-radius); 
+            width: 100%; 
+            min-height: 120px; 
+            border: 2px dashed rgba(0, 180, 216, 0.25); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .sorter-bins { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; width: 100%; }
+        .bin { 
+            background: var(--bg-secondary); 
+            border-radius: var(--border-radius); 
+            padding: 2rem; 
+            text-align: center; 
+            min-height: 350px; 
+            display: flex; 
+            flex-direction: column; 
+            border: 2px solid transparent; 
+            transition: all 0.3s; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            backdrop-filter: blur(8px);
+        }
+        
+        .bin-tradicional { border-color: rgba(255, 51, 102, 0.3); } /* Rojo: Cascada */
+        .bin-tradicional:hover { border-color: var(--accent-alert); }
+        .bin-agil { border-color: rgba(0, 230, 118, 0.3); } /* Verde: Agile */
+        .bin-agil:hover { border-color: var(--accent-success); }
+        
+        .bin h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .bin p { margin-bottom: 1.5rem; }
+        .bin-items { flex-grow: 1; display: flex; flex-direction: column; gap: 0.8rem; }
+        
+        .sorter-item { 
+            background: var(--bg-tertiary); 
+            padding: 1rem; 
+            border-radius: 8px; 
+            cursor: grab; 
+            font-weight: 600; 
+            border-left: 4px solid var(--accent-interactive); 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-size: 0.95rem;
+            text-align: left;
+        }
+        .sorter-item:active { cursor: grabbing; }
+        .sorter-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 180, 216, 0.15);
+        }
+
+        /* =========================================
+           ESTILOS TOUCH CLICK-TO-SELECT
+           ========================================= */
+        .selected-active {
+            border: 2px solid var(--accent-warning) !important;
+            box-shadow: 0 0 20px rgba(255, 209, 102, 0.7) !important;
+            transform: scale(1.04) translateY(-3px) !important;
+            z-index: 5;
+        }
+        
+        .wrong-match {
+            animation: borderFlashError 0.6s ease;
+        }
+        
+        .wrong-match-item {
+            animation: shake 0.4s ease, borderFlashError 0.4s ease;
+        }
+
+        .matched-item {
+            cursor: default !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        @keyframes borderFlashError {
+            0%, 100% { border-color: transparent; }
+            50% { border-color: var(--accent-alert); background-color: rgba(255, 51, 102, 0.15); }
+        }
+
+        @keyframes shake { 
+            0%, 100% { transform: translateX(0); } 
+            20%, 60% { transform: translateX(-6px); } 
+            40%, 80% { transform: translateX(6px); } 
+        }
+        
+        .completion-msg { text-align: center; font-size: 1.8rem; color: var(--accent-success); margin-top: 1rem; text-shadow: 0 0 12px rgba(0, 230, 118, 0.4); font-weight: 800; }
+        
+        /* CONFETTI CANVAS */
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+
+        /* =========================================
+           MEDIA QUERIES PARA RESPONSIVIDAD TOTAL
+           ========================================= */
+        @media (max-width: 900px) {
+            .sorter-bins { grid-template-columns: 1fr; gap: 1.5rem; }
+            .dd-container { grid-template-columns: 1fr; gap: 1.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 1rem; }
+            header h1 { font-size: 1.35rem; margin-bottom: 0.8rem; }
+            
+            /* SWIPE HORIZONTAL PARA NAVEGACIÓN EN MÓVILES */
+            nav { 
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 0.6rem;
+                scrollbar-width: none; /* Firefox */
+                -webkit-overflow-scrolling: touch;
+                gap: 0.5rem;
+                width: 100%;
+            }
+            nav::-webkit-scrollbar {
+                display: none; /* Safari and Chrome */
+            }
+            .nav-btn {
+                flex: 0 0 auto;
+                padding: 0.55rem 1.1rem;
+                font-size: 0.8rem;
+                border-radius: 6px;
+            }
+            
+            main { padding: 1.25rem 0.75rem; }
+            
+            .scene { height: 400px; } /* Mayor altura para texto en móviles */
+            .card-face { padding: 1.5rem; }
+            .card-front h2 { font-size: 1.15rem; }
+            .card-back p { font-size: 0.95rem; }
+            .card-back .citation { font-size: 0.75rem; }
+            
+            .controls { flex-direction: column; width: 100%; gap: 0.6rem; }
+            .btn-action { width: 100%; max-width: 100%; padding: 0.8rem; font-size: 0.9rem; }
+            
+            #quiz-container { padding: 1.5rem 1rem; }
+            .question-text { font-size: 1.15rem; margin-bottom: 1.2rem; }
+            .option-btn { padding: 0.9rem 1rem; font-size: 0.95rem; }
+            
+            .terms-col, .defs-col { padding: 1.25rem; }
+            .draggable-term { padding: 0.9rem; font-size: 0.85rem; }
+            
+            .blank-input { width: 130px; font-size: 1rem; }
+            .fill-container { font-size: 1.05rem; padding: 1.5rem 1rem; line-height: 2; }
+            .check-btn { padding: 0.9rem 1rem; font-size: 1rem; margin-top: 1.8rem; }
+            
+            .item-pool { padding: 1.25rem; }
+            .bin { padding: 1.25rem; min-height: auto; }
+            .bin h3 { font-size: 1.15rem; }
+            .bin p { margin-bottom: 1rem; font-size: 0.85rem; }
+            .sorter-item { padding: 0.8rem; font-size: 0.85rem; }
+        }
+
+        /* Soporte para pantallas extra chicas como iPhone SE / Fold */
+        @media (max-width: 360px) {
+            .scene { height: 430px; }
+            .card-front h2 { font-size: 1.05rem; }
+            .card-back p { font-size: 0.85rem; }
+            .fill-container { font-size: 0.95rem; }
+            .blank-input { width: 110px; }
+        }
+
+        /* Soporte para pantallas ultra-anchas (4K) */
+        @media (min-width: 1800px) {
+            main { max-width: 1400px; }
+            .scene { max-width: 900px; height: 450px; }
+            .card-front h2 { font-size: 1.8rem; }
+            .card-back p { font-size: 1.4rem; }
+            #quiz-container { max-width: 1000px; }
+            .question-text { font-size: 1.6rem; }
+            .option-btn { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <header>
+        <h1>GamiStudy // <span class="tech">Ing. de Software y Gestión Ágil</span></h1>
+        <nav id="main-nav">
+            <button class="nav-btn active" data-target="module-flashcards">Flashcards Ágiles</button>
+            <button class="nav-btn" data-target="module-quiz">Evaluación de Sprint</button>
+            <button class="nav-btn" data-target="module-dragdrop">Valores del Manifiesto</button>
+            <button class="nav-btn" data-target="module-fill">Sintaxis de Gestión</button>
+            <button class="nav-btn" data-target="module-sorter">Cascada vs. Adaptativo</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- MÓDULO 1: FLASHCARDS -->
+        <section id="module-flashcards" class="module-section active">
+            <p class="instructions">Repaso Iterativo: Voltea la tarjeta para descubrir la mentalidad de resolución.</p>
+            <div class="scene" id="flashcard-scene"></div>
+            <div class="controls" id="flashcard-controls">
+                <button class="btn-action btn-hard" id="btn-hard">Difícil (Devolver al Backlog)</button>
+                <button class="btn-action btn-easy" id="btn-easy">Fácil (Completado)</button>
+            </div>
+        </section>
+
+        <!-- MÓDULO 2: QUIZ -->
+        <section id="module-quiz" class="module-section">
+            <p class="instructions">Resolución de Casos: Selecciona la decisión técnica correcta antes del Timeout (15s).</p>
+            <div id="quiz-container">
+                <div class="timer-bar"><div class="timer-fill" id="quiz-timer"></div></div>
+                <div id="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- MÓDULO 3: DRAG & DROP -->
+        <section id="module-dragdrop" class="module-section">
+            <p class="instructions">Arrastra o toca para conformar los 4 Valores del Manifiesto Ágil y conceptos base.</p>
+            <div class="dd-container">
+                <div class="terms-col" id="dd-terms"></div>
+                <div class="defs-col" id="dd-defs"></div>
+            </div>
+        </section>
+
+        <!-- MÓDULO 4: COMPLETAR TEXTOS -->
+        <section id="module-fill" class="module-section">
+            <p class="instructions">Completa el código teórico de la cultura Ágil. (No requiere tildes).</p>
+            <div class="fill-container">
+                <div id="fill-content"></div>
+                <button class="check-btn" id="btn-check-fill">Desplegar en Producción</button>
+            </div>
+        </section>
+
+        <!-- MÓDULO 5: CLASIFICADOR -->
+        <section id="module-sorter" class="module-section">
+            <p class="instructions">Clasifica la característica: Arrastra o toca un elemento del pool y luego su destino.</p>
+            <div class="sorter-container">
+                <div class="item-pool" id="sorter-pool"></div>
+                <div class="sorter-bins">
+                    <div class="bin bin-tradicional" data-bin="tradicional">
+                        <h3 style="color: var(--accent-alert);">Gestión Tradicional (Cascada)</h3>
+                        <p style="font-size:0.9rem; color:#aaa; margin-bottom:1rem;">Modelo Predictivo y Encorsetado.</p>
+                        <div class="bin-items" id="bin-tradicional"></div>
+                    </div>
+                    <div class="bin bin-agil" data-bin="agil">
+                        <h3 style="color: var(--accent-success);">Gestión Ágil (Scrum)</h3>
+                        <p style="font-size:0.9rem; color:#aaa; margin-bottom:1rem;">Modelo Empírico y Adaptativo.</p>
+                        <div class="bin-items" id="bin-agil"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * ========================================================================
+         * MOTOR CORE: DATOS DE GESTIÓN ÁGIL (100% NEUTRAL Y RESPONSIVO)
+         * ========================================================================
+         */
+        const StudyData = {
+            flashcards: [
+                { id: 1, front: "¿Cuál es el problema original que resuelve la gestión Ágil frente al modelo Cascada?", back: "El aislamiento y la rigidez. En Cascada, se firmaba un documento y el equipo se aislaba durante meses. Al entregar, el mercado o el cliente ya habían cambiado. Ágil asume el cambio como ventaja competitiva.", cite: "El Problema Original" },
+                { id: 2, front: "¿Cómo funciona el 'Triángulo de Hierro Invertido' en la gestión Ágil?", back: "El Tiempo (Sprints de 2 a 4 semanas) y el Costo (Tamaño del equipo) son FIJOS. El Alcance es VARIABLE (se prioriza el Backlog según lo que genere más valor en ese momento).", cite: "El Triángulo de Hierro Invertido" },
+                { id: 3, front: "¿Qué significa que Scrum utiliza 'ciclos de feedback ultracortos'?", back: "Significa que si hay una falla grave de arquitectura o de negocio, se detecta rápidamente (ej. en la segunda semana), permitiendo pivotar y evitando perder cientos de horas de código.", cite: "Scrum: Empowerment y Feedback" },
+                { id: 4, front: "En la analogía de 'Conducir de noche', ¿Qué representan los faros del vehículo?", back: "Representan el Sprint actual (iluminan solo 50 metros). No ves el camino completo, pero tienes la visibilidad basada en la realidad para esquivar baches y avanzar seguro.", cite: "Analogías Clarificadoras" },
+                { id: 5, front: "¿Cuál es la única métrica real de progreso según el Manifiesto Ágil?", back: "El software funcionando. Se prioriza el código funcional en producción por encima de la documentación exhaustiva.", cite: "4 Valores Fundamentales" },
+                { id: 6, front: "¿Qué significa el acrónimo VUCA y por qué invalida los planes rígidos?", back: "Volátil, Incierto, Complejo y Ambiguo. En este tipo de mundo, seguir un plan ciego desde el inicio sin responder al cambio es un suicidio técnico.", cite: "4 Valores Fundamentales" }
+            ],
+            quiz: [
+                { q: "En el enfoque Ágil (Adaptativo), la restricción fundamental del 'Triángulo de Hierro' establece que:", options: ["El Alcance es fijo y el Costo es variable.", "El Tiempo y el Costo son fijos, mientras que el Alcance es variable.", "Todas las restricciones son completamente flexibles.", "El Tiempo se extiende hasta terminar todos los requisitos iniciales."], ans: 1 },
+                { q: "Según el Manifiesto Ágil, es preferible resolver los bloqueos mediante la comunicación 'cara a cara' (Individuos e interacciones) antes que:", options: ["Negociar los contratos con el cliente.", "Utilizar exclusivamente procesos y herramientas (ej. tickets en Jira).", "Responder ante el cambio.", "Redactar software funcionando."], ans: 1 },
+                { q: "En el ejemplo del desarrollo del sistema de kioscos, el equipo Ágil lanza un MVP en el Sprint 1. Si el cliente rechaza una función y pide cobros con QR imperiosamente, ¿qué ocurre en el Sprint 2?", options: ["Se niega la petición porque no estaba en el documento inicial.", "El proyecto fracasa y se tiran 400 horas de código a la basura.", "El equipo altera el Backlog, pasa un módulo y prioriza la integración de la API para entregar ROI inmediato.", "Se debe firmar un nuevo contrato de 300 páginas."], ans: 2 },
+                { q: "¿En qué se enfoca principalmente Scrum como marco de trabajo?", options: ["En definir reglas de 'código limpio' y testing automatizado.", "En la gestión empírica mediante equipos auto-organizados con empowerment y ciclos de feedback cortos.", "En predecir y fijar todo el alcance del software en la fase 1.", "En garantizar que el equipo se aísle del cliente para evitar interrupciones."], ans: 1 }
+            ],
+            dragDrop: [
+                { id: "dd1", term: "Individuos e interacciones...", desc: "Por encima de procesos y herramientas (La comunicación cara a cara es mejor que un ticket en Jira)." },
+                { id: "dd2", term: "Software funcionando...", desc: "Por encima de documentación exhaustiva (El código en producción es la única métrica real)." },
+                { id: "dd3", term: "Colaboración con el cliente...", desc: "Por encima de la negociación contractual (El cliente no es un adversario, es parte del equipo)." },
+                { id: "dd4", term: "Respuesta ante el cambio...", desc: "Por encima de seguir un plan estricto (Crucial para sobrevivir en un entorno VUCA)." },
+                { id: "dd5", term: "Empowerment en Scrum", desc: "Autonomía pura para que los equipos auto-organizados tomen decisiones técnicas de alto nivel." }
+            ],
+            fillBlanks: [
+                { text: "La gestión ágil es un marco de trabajo [empirico] e iterativo diseñado específicamente para entornos de alta [incertidumbre]." },
+                { text: "A diferencia de la gestión predictiva, Ágil asume que el [cambio] no es un error de planificación, sino una ventaja [competitiva]." },
+                { text: "En Scrum, el tiempo se divide en ciclos de trabajo cortos y fijos llamados [sprints], que suelen durar de 2 a 4 semanas." },
+                { text: "En el primer Sprint de un proyecto ágil, el objetivo es entregar un [producto] Mínimo Viable (MVP) para obtener [feedback] real e inmediato." }
+            ],
+            sorter: [
+                { id: "s1", text: "El proceso está 'encorsetado'. Se firma un documento de requisitos de 300 páginas al inicio.", type: "tradicional" },
+                { id: "s2", text: "El equipo de desarrollo se aísla durante meses de los stakeholders.", type: "tradicional" },
+                { id: "s3", text: "El Alcance es FIJO. El Tiempo y el Costo son VARIABLES (y suelen desbordarse).", type: "tradicional" },
+                { id: "s4", text: "Si el mercado cambia a mitad del desarrollo, se desechan cientos de horas de código.", type: "tradicional" },
+                { id: "s5", text: "Se entrega valor de forma continua y se prioriza el Backlog según el retorno de inversión.", type: "agil" },
+                { id: "s6", text: "El Tiempo y el Costo son FIJOS. El Alcance es VARIABLE y muta con facilidad.", type: "agil" },
+                { id: "s7", text: "Equipos con alto empowerment y ciclos de feedback ultracortos.", type: "agil" },
+                { id: "s8", text: "Se derriba el muro entre el cliente y el programador.", type: "agil" }
+            ]
+        };
+
+        /**
+         * ========================================================================
+         * SISTEMA DE CELEBRACIÓN (CONFETTI AGILE)
+         * ========================================================================
+         */
+        function fireConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            let particles = [];
+            // Colores: Azure, Verde MVP, Amarillo Post-it, Blanco
+            const colors = ['#00B4D8', '#00E676', '#FFD166', '#F1F5F9']; 
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 100,
+                    r: Math.random() * 6 + 2,
+                    dx: Math.random() * 10 - 5,
+                    dy: Math.random() * -10 - 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let activeParticles = 0;
+                particles.forEach(p => {
+                    p.dy += 0.2; // Gravedad
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    p.tilt += 0.1;
+
+                    if (p.y < canvas.height) activeParticles++;
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt);
+                    ctx.stroke();
+                });
+
+                if (activeParticles > 0) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+
+        // Event listener para redimensionamiento del canvas de confetti
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        /**
+         * ========================================================================
+         * CONTROLADOR DE NAVEGACIÓN (SPA ROUTER)
+         * ========================================================================
+         */
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                const targetId = e.target.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+
+                if(targetId === 'module-quiz') {
+                    if(quizApp.currentIndex < quizApp.questions.length && !quizApp.isFinished) quizApp.startTimer();
+                } else {
+                    quizApp.pauseTimer();
+                }
+            });
+        });
+
+        /**
+         * ========================================================================
+         * MÓDULO 1: FLASHCARDS
+         * ========================================================================
+         */
+        class FlashcardManager {
+            constructor(data) {
+                this.deck = [...data];
+                this.scene = document.getElementById('flashcard-scene');
+                this.controls = document.getElementById('flashcard-controls');
+                this.init();
+            }
+            init() {
+                document.getElementById('btn-easy').onclick = () => this.handleAnswer(true);
+                document.getElementById('btn-hard').onclick = () => this.handleAnswer(false);
+                this.renderCard();
+            }
+            renderCard() {
+                this.scene.innerHTML = '';
+                this.controls.classList.remove('show');
+                
+                if (this.deck.length === 0) {
+                    this.scene.innerHTML = `<h2 class="completion-msg">¡Sprint Finalizado Exitosamente! 🚀</h2>`;
+                    this.controls.style.display = 'none';
+                    fireConfetti();
+                    return;
+                }
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-face card-front"><h2>${this.deck[0].front}</h2></div>
+                    <div class="card-face card-back"><p>${this.deck[0].back.replace(/\n/g, '<br>')}</p><span class="citation">Fuente: ${this.deck[0].cite}</span></div>
+                `;
+                
+                card.onclick = () => {
+                    card.classList.toggle('is-flipped');
+                    if (card.classList.contains('is-flipped')) {
+                        this.controls.classList.add('show');
+                    } else {
+                        this.controls.classList.remove('show');
+                    }
+                };
+                
+                this.scene.appendChild(card);
+            }
+            handleAnswer(isEasy) {
+                const card = this.deck.shift();
+                if (!isEasy) this.deck.push(card);
+                const cardDOM = document.querySelector('.card');
+                cardDOM.style.transform = isEasy ? 'translateX(150%) rotateY(180deg)' : 'translateX(-150%) rotateY(180deg)';
+                cardDOM.style.opacity = '0';
+                setTimeout(() => this.renderCard(), 300);
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 2: QUIZ
+         * ========================================================================
+         */
+        class QuizManager {
+            constructor(data) {
+                this.questions = [...data].sort(() => Math.random() - 0.5);
+                this.currentIndex = 0; this.score = 0; this.timeLeft = 15; this.isFinished = false;
+                this.container = document.getElementById('quiz-content');
+                this.timerBar = document.getElementById('quiz-timer');
+            }
+            start() {
+                this.currentIndex = 0; this.score = 0; this.isFinished = false;
+                this.questions.sort(() => Math.random() - 0.5);
+                this.renderQuestion();
+            }
+            renderQuestion() {
+                if (this.currentIndex >= this.questions.length) return this.endQuiz();
+                this.pauseTimer(); this.timeLeft = 15; this.updateTimerBar();
+                const q = this.questions[this.currentIndex];
+                let html = `<div class="question-text">${q.q}</div><div class="options-grid">`;
+                q.options.forEach((opt, index) => html += `<button class="option-btn" data-index="${index}">${opt}</button>`);
+                html += `</div>`;
+                this.container.innerHTML = html;
+                document.querySelectorAll('.option-btn').forEach(btn => btn.onclick = (e) => this.checkAnswer(parseInt(e.target.getAttribute('data-index')), e.target));
+                if(document.getElementById('module-quiz').classList.contains('active')) this.startTimer();
+            }
+            startTimer() {
+                clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    this.timeLeft--; this.updateTimerBar();
+                    if (this.timeLeft <= 0) { this.pauseTimer(); this.checkAnswer(-1, null); }
+                }, 1000);
+            }
+            pauseTimer() { clearInterval(this.timerInterval); }
+            updateTimerBar() {
+                const percentage = (this.timeLeft / 15) * 100;
+                this.timerBar.style.width = `${percentage}%`;
+                this.timerBar.className = percentage < 30 ? 'timer-fill danger' : 'timer-fill';
+            }
+            checkAnswer(selectedIndex, btnElement) {
+                this.pauseTimer();
+                const q = this.questions[this.currentIndex];
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons.forEach(b => b.style.pointerEvents = 'none');
+                if (selectedIndex === q.ans) { if(btnElement) btnElement.classList.add('correct'); this.score++; } 
+                else { if(btnElement) btnElement.classList.add('wrong'); buttons[q.ans].classList.add('correct'); }
+                setTimeout(() => { this.currentIndex++; this.renderQuestion(); }, 1800);
+            }
+            endQuiz() {
+                this.isFinished = true;
+                this.container.innerHTML = `<h2 class="completion-msg">Retrospectiva Finalizada</h2><p style="text-align:center; font-size: 1.5rem; margin-top:1rem;">Precisión de Sprint: ${this.score} / ${this.questions.length}</p><div style="text-align:center; margin-top:2rem;"><button class="nav-btn" onclick="quizApp.start()">Nuevo Incremento</button></div>`;
+                this.timerBar.style.width = '0%';
+                if (this.score === this.questions.length) fireConfetti();
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 3: DRAG & DROP (CON SOPORTE TOUCH CLICK-TO-SELECT)
+         * ========================================================================
+         */
+        class DragDropManager {
+            constructor(data) {
+                this.data = data;
+                this.termsCol = document.getElementById('dd-terms');
+                this.defsCol = document.getElementById('dd-defs');
+                this.matches = 0;
+                this.selectedTerm = null; // Para click-to-select en móviles
+            }
+            init() {
+                this.termsCol.innerHTML = ''; this.defsCol.innerHTML = ''; this.matches = 0;
+                this.selectedTerm = null;
+                const terms = [...this.data].sort(() => Math.random() - 0.5);
+                const defs = [...this.data].sort(() => Math.random() - 0.5);
+
+                terms.forEach(item => {
+                    const el = document.createElement('div'); 
+                    el.className = 'draggable-term'; 
+                    el.draggable = true; 
+                    el.textContent = item.term; 
+                    el.dataset.id = item.id;
+                    
+                    // Eventos de arrastre en Desktop
+                    el.ondragstart = (e) => { 
+                        e.dataTransfer.setData('text/plain', item.id); 
+                        setTimeout(() => el.style.opacity = '0.4', 0); 
+                    };
+                    el.ondragend = () => el.style.opacity = '1';
+                    
+                    // Evento click para soporte táctil móvil
+                    el.onclick = () => this.handleTermClick(el);
+                    
+                    this.termsCol.appendChild(el);
+                });
+
+                defs.forEach(item => {
+                    const zone = document.createElement('div'); 
+                    zone.className = 'drop-zone'; 
+                    zone.dataset.matchId = item.id;
+                    zone.innerHTML = `<p style="pointer-events:none; font-size:0.95rem; text-align:center;">${item.desc}</p>`;
+                    
+                    // Eventos de arrastre en Desktop
+                    zone.ondragover = e => { 
+                        e.preventDefault(); 
+                        if(!zone.classList.contains('matched')) zone.classList.add('drag-over'); 
+                    };
+                    zone.ondragleave = () => zone.classList.remove('drag-over');
+                    zone.ondrop = e => this.handleDrop(e, zone);
+                    
+                    // Evento click para soporte táctil móvil
+                    zone.onclick = () => this.handleZoneClick(zone);
+                    
+                    this.defsCol.appendChild(zone);
+                });
+            }
+
+            handleTermClick(el) {
+                if (el.parentNode.classList.contains('matched') || el.classList.contains('matched-item')) return;
+                
+                if (this.selectedTerm === el) {
+                    el.classList.remove('selected-active');
+                    this.selectedTerm = null;
+                } else {
+                    if (this.selectedTerm) {
+                        this.selectedTerm.classList.remove('selected-active');
+                    }
+                    this.selectedTerm = el;
+                    el.classList.add('selected-active');
+                }
+            }
+
+            handleZoneClick(zone) {
+                if (!this.selectedTerm || zone.classList.contains('matched')) return;
+                
+                const draggedId = this.selectedTerm.dataset.id;
+                if (draggedId === zone.dataset.matchId) {
+                    const draggedEl = this.selectedTerm;
+                    draggedEl.classList.remove('selected-active');
+                    draggedEl.classList.add('matched-item');
+                    zone.innerHTML = ''; 
+                    zone.appendChild(draggedEl);
+                    draggedEl.draggable = false; 
+                    draggedEl.style.margin = '0'; 
+                    draggedEl.style.border = 'none';
+                    zone.classList.add('matched'); 
+                    this.matches++;
+                    this.selectedTerm = null;
+                    if (this.matches === this.data.length) { 
+                        setTimeout(() => fireConfetti(), 300); 
+                    }
+                } else {
+                    zone.classList.add('wrong-match');
+                    setTimeout(() => zone.classList.remove('wrong-match'), 600);
+                    this.selectedTerm.classList.add('wrong-match-item');
+                    const tempTerm = this.selectedTerm;
+                    setTimeout(() => {
+                        tempTerm.classList.remove('wrong-match-item');
+                        tempTerm.classList.remove('selected-active');
+                    }, 600);
+                    this.selectedTerm = null;
+                }
+            }
+
+            handleDrop(e, zone) {
+                e.preventDefault(); 
+                zone.classList.remove('drag-over');
+                if (zone.classList.contains('matched')) return;
+                const draggedId = e.dataTransfer.getData('text/plain');
+                if (draggedId === zone.dataset.matchId) {
+                    const draggedEl = document.querySelector(`.draggable-term[data-id="${draggedId}"]`);
+                    draggedEl.classList.remove('selected-active');
+                    zone.innerHTML = ''; 
+                    zone.appendChild(draggedEl);
+                    draggedEl.draggable = false; 
+                    draggedEl.style.margin = '0'; 
+                    draggedEl.style.border = 'none';
+                    zone.classList.add('matched'); 
+                    this.matches++;
+                    if (this.selectedTerm === draggedEl) this.selectedTerm = null;
+                    if (this.matches === this.data.length) { 
+                        setTimeout(() => fireConfetti(), 300); 
+                    }
+                } else {
+                    const origBorder = zone.style.borderColor;
+                    zone.style.borderColor = 'var(--accent-alert)'; 
+                    setTimeout(() => zone.style.borderColor = origBorder, 500);
+                }
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 4: COMPLETAR TEXTOS
+         * ========================================================================
+         */
+        class FillBlanksManager {
+            constructor(data) {
+                this.data = data;
+                this.container = document.getElementById('fill-content');
+                this.btnCheck = document.getElementById('btn-check-fill');
+                this.init();
+            }
+            init() {
+                this.container.innerHTML = '';
+                this.data.forEach((item, index) => {
+                    let htmlText = item.text.replace(/\[(.*?)\]/g, (match, p1) => {
+                        const cleanAnswer = p1.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                        return `<input type="text" class="blank-input" data-answer="${cleanAnswer}" autocomplete="off">`;
+                    });
+                    this.container.innerHTML += `<p style="margin-bottom: 1.5rem;">${index + 1}. ${htmlText}</p>`;
+                });
+
+                this.btnCheck.onclick = () => this.checkAnswers();
+            }
+            checkAnswers() {
+                const inputs = this.container.querySelectorAll('.blank-input');
+                let allCorrect = true;
+                
+                inputs.forEach(input => {
+                    const answer = input.getAttribute('data-answer');
+                    const userVal = input.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                    
+                    if (userVal === answer) {
+                        input.classList.remove('wrong');
+                        input.classList.add('correct');
+                    } else {
+                        input.classList.remove('correct');
+                        input.classList.add('wrong');
+                        allCorrect = false;
+                        void input.offsetWidth; 
+                    }
+                });
+
+                if (allCorrect) {
+                    this.btnCheck.textContent = "¡MVP Validado!";
+                    this.btnCheck.style.backgroundColor = "var(--accent-success)";
+                    this.btnCheck.style.color = "#000";
+                    this.btnCheck.style.boxShadow = "0 0 25px rgba(0, 230, 118, 0.6)";
+                    fireConfetti();
+                }
+            }
+        }
+
+        /**
+         * ========================================================================
+         * MÓDULO 5: CLASIFICADOR (CASCADA VS ÁGIL) - SOPORTE TOUCH
+         * ========================================================================
+         */
+         class BinarySorterManager {
+            constructor(data) {
+                this.data = [...data].sort(() => Math.random() - 0.5);
+                this.pool = document.getElementById('sorter-pool');
+                this.selectedItem = null; // Para click-to-select en móviles
+                this.init();
+            }
+            init() {
+                this.pool.innerHTML = '';
+                this.selectedItem = null;
+                document.getElementById('bin-tradicional').innerHTML = '';
+                document.getElementById('bin-agil').innerHTML = '';
+
+                this.data.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = 'sorter-item';
+                    el.draggable = true;
+                    el.textContent = item.text;
+                    el.dataset.type = item.type;
+                    el.id = item.id;
+                    
+                    // Eventos de arrastre en Desktop
+                    el.ondragstart = (e) => { 
+                        e.dataTransfer.setData('text/plain', item.type); 
+                        e.dataTransfer.setData('text/id', item.id); 
+                        setTimeout(() => el.style.opacity = '0.4', 0); 
+                    };
+                    el.ondragend = () => el.style.opacity = '1';
+                    
+                    // Soporte táctil móvil mediante click
+                    el.onclick = () => this.handleItemClick(el);
+                    
+                    this.pool.appendChild(el);
+                });
+
+                document.querySelectorAll('.bin').forEach(bin => {
+                    // Eventos de arrastre en Desktop
+                    bin.ondragover = e => { 
+                        e.preventDefault(); 
+                        bin.style.backgroundColor = 'rgba(255,255,255,0.05)'; 
+                    };
+                    bin.ondragleave = () => bin.style.backgroundColor = 'var(--bg-secondary)';
+                    bin.ondrop = e => this.handleDrop(e, bin);
+                    
+                    // Soporte táctil móvil mediante click en la zona de depósito
+                    bin.onclick = () => this.handleBinClick(bin);
+                });
+            }
+
+            handleItemClick(el) {
+                if (el.parentNode.classList.contains('bin-items')) return;
+                
+                if (this.selectedItem === el) {
+                    el.classList.remove('selected-active');
+                    this.selectedItem = null;
+                } else {
+                    if (this.selectedItem) {
+                        this.selectedItem.classList.remove('selected-active');
+                    }
+                    this.selectedItem = el;
+                    el.classList.add('selected-active');
+                }
+            }
+
+            handleBinClick(bin) {
+                if (!this.selectedItem) return;
+                
+                const expectedType = bin.getAttribute('data-bin');
+                const draggedType = this.selectedItem.dataset.type;
+                
+                if (draggedType === expectedType) {
+                    const draggedEl = this.selectedItem;
+                    draggedEl.classList.remove('selected-active');
+                    draggedEl.style.margin = '0';
+                    draggedEl.style.backgroundColor = 'var(--bg-primary)';
+                    draggedEl.style.border = `1px solid ${expectedType === 'tradicional' ? 'var(--accent-alert)' : 'var(--accent-success)'}`;
+                    draggedEl.draggable = false;
+                    
+                    bin.querySelector('.bin-items').appendChild(draggedEl);
+                    this.selectedItem = null;
+                    
+                    if (this.pool.children.length === 0) fireConfetti();
+                } else {
+                    const el = this.selectedItem;
+                    el.classList.add('wrong-match-item');
+                    setTimeout(() => {
+                        el.classList.remove('wrong-match-item');
+                        el.classList.remove('selected-active');
+                    }, 400);
+                    this.selectedItem = null;
+                }
+            }
+
+            handleDrop(e, bin) {
+                e.preventDefault();
+                bin.style.backgroundColor = 'var(--bg-secondary)';
+                
+                const expectedType = bin.getAttribute('data-bin');
+                const draggedType = e.dataTransfer.getData('text/plain');
+                const draggedId = e.dataTransfer.getData('text/id');
+
+                if (draggedType === expectedType) {
+                    const draggedEl = document.getElementById(draggedId);
+                    draggedEl.classList.remove('selected-active');
+                    draggedEl.style.margin = '0';
+                    draggedEl.style.backgroundColor = 'var(--bg-primary)';
+                    draggedEl.style.border = `1px solid ${expectedType === 'tradicional' ? 'var(--accent-alert)' : 'var(--accent-success)'}`;
+                    draggedEl.draggable = false;
+                    
+                    bin.querySelector('.bin-items').appendChild(draggedEl);
+                    if (this.selectedItem === draggedEl) this.selectedItem = null;
+                    
+                    if (this.pool.children.length === 0) fireConfetti();
+                } else {
+                    const el = document.getElementById(draggedId);
+                    el.style.backgroundColor = 'var(--accent-warning)';
+                    setTimeout(() => el.style.backgroundColor = 'var(--bg-tertiary)', 400);
+                }
+            }
+        }
+
+        // =========================================
+        // INICIALIZACIÓN
+        // =========================================
+        const flashcardApp = new FlashcardManager(StudyData.flashcards);
+        const quizApp = new QuizManager(StudyData.quiz);
+        const ddApp = new DragDropManager(StudyData.dragDrop);
+        const fillApp = new FillBlanksManager(StudyData.fillBlanks);
+        const sorterApp = new BinarySorterManager(StudyData.sorter);
+        
+        quizApp.start();
+        ddApp.init();
+
+    </script>
+</body>
+</html>
